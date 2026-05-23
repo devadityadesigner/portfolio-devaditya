@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Devaditya Samala — UI/UX Designer</title>
+<style>
+  @font-face {
+    font-family: 'HelveticaNeue';
+    src: local('Helvetica Neue'), local('HelveticaNeue'), local('Helvetica'), local('Arial');
+  }
+</style>
+<style>
+  /* ── RESET & VARIABLES ─────────────────────────────────────── */
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #060607;
+    --bg2: #0d0d0e;
+    --bg3: #111112;
+    --accent: #ff5100;
+    --accent2: #ff7a33;
+    --accent3: #fafafa;
+    --text: #fafafa;
+    --muted: #888888;
+    --card: rgba(255,81,0,0.06);
+    --border: rgba(255,81,0,0.15);
+    --glow: 0 0 30px rgba(255,81,0,0.3);
+    --glow2: 0 0 30px rgba(255,81,0,0.2);
+  }
+
+  html { scroll-behavior: smooth; cursor: none; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    overflow-x: hidden;
+    line-height: 1.7;
+  }
+
+  /* ── CUSTOM CURSOR ─────────────────────────────────────────── */
+  #cursor {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s ease, background 0.2s;
+    box-shadow: 0 0 14px var(--accent), 0 0 30px rgba(255,81,0,0.5);
+  }
+  #cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid rgba(255,81,0,0.6);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: all 0.18s ease;
+    animation: ringPulse 2s ease-in-out infinite;
+  }
+  @keyframes ringPulse {
+    0%,100% { transform: translate(-50%,-50%) scale(1); opacity: 0.6; }
+    50% { transform: translate(-50%,-50%) scale(1.25); opacity: 0.3; }
+  }
+  body:hover #cursor-ring { opacity: 1; }
+
+  /* ── LOADING SCREEN ────────────────────────────────────────── */
+  #loader {
+    position: fixed; inset: 0;
+    background: var(--bg);
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    transition: opacity 0.7s ease, visibility 0.7s ease;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; }
+  .loader-text {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+  }
+  .loader-bar-wrap {
+    width: 200px; height: 2px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .loader-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    animation: loadBar 1.8s ease forwards;
+  }
+  @keyframes loadBar {
+    0% { width: 0%; }
+    100% { width: 100%; }
+  }
+  .loader-sub {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+    text-transform: uppercase;
+    animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* ── PARTICLE CANVAS ───────────────────────────────────────── */
+  #canvas {
+    position: fixed; inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ── NAV ───────────────────────────────────────────────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 5%;
+    background: rgba(8,10,15,0.7);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0; right: 0;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.25s ease;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+
+  /* ── SECTIONS WRAPPER ──────────────────────────────────────── */
+  .section { position: relative; z-index: 1; }
+
+  /* ── HERO ──────────────────────────────────────────────────── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px 8% 80px;
+  }
+  .hero-tag {
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.2rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 2s ease forwards;
+  }
+  .hero-name {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: clamp(3.5rem, 9vw, 8rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg,
+      #fafafa 0%,
+      #ff5100 30%,
+      #fafafa 55%,
+      #ff7a33 75%,
+      #fafafa 100%);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 5s linear infinite, fadeUp 0.8s 2.15s ease both;
+    opacity: 0;
+  }
+  @keyframes shimmer {
+    0% { background-position: 200% center; }
+    100% { background-position: -200% center; }
+  }
+  .hero-role {
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+    color: var(--muted);
+    margin-top: 1.2rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 2.4s ease forwards;
+  }
+  .hero-role span { color: var(--accent2); }
+  .hero-cta {
+    display: flex; gap: 1rem; margin-top: 2.5rem; flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s 2.6s ease forwards;
+  }
+  .btn {
+    padding: 12px 28px;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 4px;
+    cursor: none;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fafafa;
+    box-shadow: 0 0 20px rgba(255,81,0,0.4);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 35px rgba(255,81,0,0.6);
+  }
+  .btn-outline {
+    background: transparent;
+    color: var(--accent2);
+    border: 1px solid var(--accent2);
+  }
+  .btn-outline:hover {
+    background: rgba(123,92,255,0.1);
+    transform: translateY(-2px);
+  }
+
+  /* 3D FLOATING CARD */
+  .hero-card-wrap {
+    position: absolute;
+    right: 8%; top: 50%;
+    transform: translateY(-50%);
+    opacity: 0;
+    animation: fadeUp 0.8s 2.2s ease forwards;
+  }
+  .hero-card {
+    width: 260px;
+    padding: 32px 28px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    backdrop-filter: blur(16px);
+    animation: float3d 6s ease-in-out infinite;
+    transform-style: preserve-3d;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(0,245,196,0.06) 0%, rgba(123,92,255,0.06) 100%);
+    border-radius: inherit;
+  }
+  @keyframes float3d {
+    0%   { transform: perspective(800px) rotateX(4deg) rotateY(-8deg) translateY(0px); }
+    25%  { transform: perspective(800px) rotateX(-3deg) rotateY(6deg) translateY(-8px); }
+    50%  { transform: perspective(800px) rotateX(5deg) rotateY(10deg) translateY(-14px); }
+    75%  { transform: perspective(800px) rotateX(-2deg) rotateY(-5deg) translateY(-6px); }
+    100% { transform: perspective(800px) rotateX(4deg) rotateY(-8deg) translateY(0px); }
+  }
+  .card-avatar {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 1.4rem; font-weight: 800;
+    color: #000;
+    margin: 0 auto 18px;
+    position: relative;
+    z-index: 1;
+  }
+  /* Pulsing ripple rings on avatar */
+  .card-avatar::before, .card-avatar::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    animation: ripple 2s ease-out infinite;
+  }
+  .card-avatar::before { width: 90px; height: 90px; animation-delay: 0s; }
+  .card-avatar::after  { width: 120px; height: 120px; animation-delay: 0.7s; }
+  .card-avatar-ring3 {
+    position: absolute;
+    width: 150px; height: 150px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(0,245,196,0.25);
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    animation: ripple 2s ease-out infinite 1.4s;
+    pointer-events: none;
+  }
+  @keyframes ripple {
+    0%   { transform: translate(-50%,-50%) scale(0.7); opacity: 0.8; }
+    100% { transform: translate(-50%,-50%) scale(1.5); opacity: 0; }
+  }
+  .card-name {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .card-title-sm {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-align: center;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .card-stat-row {
+    display: flex;
+    justify-content: space-around;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+  }
+  .card-stat { text-align: center; }
+  .card-stat-val {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 1.1rem; font-weight: 800;
+    color: var(--accent);
+  }
+  .card-stat-lbl { font-size: 0.55rem; color: var(--muted); letter-spacing: 0.1em; }
+
+  /* ── REVEAL ANIMATIONS ─────────────────────────────────────── */
+  .reveal { opacity: 0; transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.from-bottom { transform: translateY(50px); }
+  .reveal.from-left  { transform: translateX(-60px); }
+  .reveal.from-right { transform: translateX(60px); }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTION STYLES ────────────────────────────────────────── */
+  .section-inner { max-width: 1100px; margin: 0 auto; padding: 100px 5%; }
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+  .section-title {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 3rem;
+  }
+  .section-title em {
+    font-style: normal;
+    -webkit-text-stroke: 1px rgba(255,255,255,0.3);
+    color: transparent;
+  }
+
+  /* ── ABOUT ─────────────────────────────────────────────────── */
+  #about { background: var(--bg2); }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+  .about-text p {
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.9;
+    margin-bottom: 1rem;
+  }
+  .about-text p strong { color: var(--text); }
+  .info-table { margin-top: 1.5rem; }
+  .info-row {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 0;
+    font-size: 0.78rem;
+    gap: 1rem;
+  }
+  .info-key { color: var(--muted); min-width: 100px; }
+  .info-val { color: var(--text); }
+  .about-visual {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .about-hexagon {
+    width: 180px; height: 180px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    clip-path: polygon(50% 0%,93.3% 25%,93.3% 75%,50% 100%,6.7% 75%,6.7% 25%);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 2.5rem; font-weight: 800;
+    color: #000;
+    animation: hexSpin 12s linear infinite;
+  }
+  @keyframes hexSpin {
+    0%   { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  .hex-inner {
+    display: flex; align-items: center; justify-content: center;
+    animation: hexSpinInner 12s linear infinite;
+  }
+  @keyframes hexSpinInner {
+    0%   { transform: rotate(0deg); }
+    100% { transform: rotate(-360deg); }
+  }
+
+  /* ── MARQUEE ───────────────────────────────────────────────── */
+  .marquee-section {
+    background: var(--bg3);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 0;
+    overflow: hidden;
+    position: relative; z-index: 1;
+  }
+  .marquee-track {
+    display: flex;
+    gap: 0;
+    animation: marquee 18s linear infinite;
+    width: max-content;
+  }
+  .marquee-item {
+    white-space: nowrap;
+    padding: 0 40px;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .marquee-item span { color: var(--accent); margin-right: 10px; }
+  @keyframes marquee {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* ── SKILLS ────────────────────────────────────────────────── */
+  #skills { background: var(--bg); }
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 2rem;
+  }
+  .skill-item { margin-bottom: 1.2rem; }
+  .skill-head {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+  }
+  .skill-pct { color: var(--accent); }
+  .skill-bar-bg {
+    height: 3px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .skill-bar {
+    height: 100%;
+    border-radius: 2px;
+    width: 0%;
+    transition: width 1.2s cubic-bezier(0.16,1,0.3,1);
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    box-shadow: 0 0 12px rgba(255,81,0,0.5);
+  }
+  .skill-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    transition: border-color 0.3s;
+  }
+  .skill-card:hover { border-color: rgba(0,245,196,0.2); }
+  .skill-card-title {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 0.85rem; font-weight: 700;
+    color: var(--accent2);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 18px;
+  }
+
+  /* ── EXPERIENCE ────────────────────────────────────────────── */
+  #experience { background: var(--bg2); }
+  .timeline { position: relative; padding-left: 2rem; }
+  .timeline::before {
+    content: '';
+    position: absolute; left: 0; top: 8px; bottom: 8px;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--accent), var(--accent2), transparent);
+  }
+  .timeline-item {
+    position: relative;
+    padding: 0 0 3rem 2rem;
+  }
+  .timeline-dot {
+    position: absolute; left: -2rem; top: 6px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px rgba(255,81,0,0.6);
+    transform: translateX(-4.5px);
+  }
+  .timeline-date {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .timeline-role {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 1.1rem; font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .timeline-company {
+    font-size: 0.75rem;
+    color: var(--accent2);
+    margin-bottom: 10px;
+    letter-spacing: 0.05em;
+  }
+  .timeline-desc {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  /* ── PROJECTS ──────────────────────────────────────────────── */
+  #projects { background: var(--bg); }
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+  .project-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s;
+    cursor: none;
+  }
+  .project-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%; right: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+    transition: left 0.5s ease, right 0.5s ease;
+  }
+  .project-card:hover::before { left: 0; right: 0; }
+  .project-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    border-color: rgba(0,245,196,0.15);
+  }
+  .project-type {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .project-name {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 1.15rem; font-weight: 800;
+    margin-bottom: 10px;
+  }
+  .project-desc {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+  .project-tags {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 16px;
+  }
+  .tag {
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(123,92,255,0.1);
+    border: 1px solid rgba(123,92,255,0.2);
+    color: var(--accent2);
+  }
+
+  /* ── EDUCATION ─────────────────────────────────────────────── */
+  #education { background: var(--bg2); }
+  .edu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+  .edu-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .edu-card::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transform: scaleX(0);
+    transition: transform 0.35s ease;
+  }
+  .edu-card:hover::after { transform: scaleX(1); }
+  .edu-degree {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 0.85rem; font-weight: 700;
+    color: var(--accent2);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+  .edu-school { font-size: 0.9rem; margin-bottom: 4px; }
+  .edu-year { font-size: 0.7rem; color: var(--accent); letter-spacing: 0.1em; }
+
+  /* ── CONTACT ───────────────────────────────────────────────── */
+  #contact {
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+  .contact-inner { max-width: 700px; margin: 0 auto; text-align: center; padding: 100px 5%; }
+  .contact-label {
+    font-size: 0.65rem; letter-spacing: 0.4em;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  .contact-title {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: clamp(2.5rem,6vw,4.5rem);
+    font-weight: 800; line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+  .contact-sub {
+    font-size: 0.82rem; color: var(--muted);
+    margin-bottom: 2.5rem; line-height: 1.8;
+  }
+  .contact-links {
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 1rem;
+  }
+  .contact-link {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 22px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.72rem;
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 0.2s, background 0.2s, transform 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .contact-link:hover {
+    border-color: var(--accent);
+    background: rgba(0,245,196,0.05);
+    transform: translateY(-2px);
+  }
+  .contact-icon { color: var(--accent); font-size: 1rem; }
+
+  /* Pulsing ripple rings — contact section background */
+  .pulse-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(255,81,0,0.15);
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    animation: pulseExpand 4s ease-out infinite;
+    pointer-events: none;
+  }
+  .pulse-ring:nth-child(1) { width: 300px; height: 300px; animation-delay: 0s; }
+  .pulse-ring:nth-child(2) { width: 500px; height: 500px; animation-delay: 1.3s; }
+  .pulse-ring:nth-child(3) { width: 700px; height: 700px; animation-delay: 2.6s; }
+  @keyframes pulseExpand {
+    0%   { opacity: 0; transform: translate(-50%,-50%) scale(0.6); }
+    40%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%,-50%) scale(1.2); }
+  }
+
+  /* ── FOOTER ────────────────────────────────────────────────── */
+  footer {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    text-align: center;
+    padding: 28px;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    position: relative; z-index: 1;
+  }
+  footer span { color: var(--accent); }
+
+  /* ── RESPONSIVE ────────────────────────────────────────────── */
+  @media(max-width: 900px) {
+    .hero-card-wrap { display: none; }
+    .about-grid { grid-template-columns: 1fr; }
+    .about-visual { display: none; }
+    .nav-links { gap: 1rem; }
+  }
+  @media(max-width: 600px) {
+    .nav-links { display: none; }
+    #hero { padding: 100px 5% 60px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- LOADING SCREEN -->
+<div id="loader">
+  <div class="loader-text">DEVADITYA</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  <div class="loader-sub">Loading Portfolio...</div>
+</div>
+
+<!-- PARTICLE CANVAS -->
+<canvas id="canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">DS/</div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#experience">Experience</a>
+    <a href="#projects">Projects</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section id="hero" class="section">
+  <div class="hero-tag">UI/UX Designer & Graphic Designer</div>
+  <h1 class="hero-name">DEVADITYA<br>SAMALA</h1>
+  <p class="hero-role">Crafting interfaces that <span>think</span> and <span>feel</span>.</p>
+  <div class="hero-cta">
+    <a href="https://drive.google.com/file/d/1KITCne24OUWzzGMo4IqK3c0iXLpAfr9c/view?usp=drive_link" target="_blank" class="btn btn-primary">View Work</a>
+    <a href="https://www.behance.net/devadityauiux" target="_blank" class="btn btn-outline">Behance Portfolio</a>
+  </div>
+
+  <!-- 3D Floating Card -->
+  <div class="hero-card-wrap">
+    <div class="hero-card">
+      <div style="position:relative; display:flex; justify-content:center; margin-bottom:18px;">
+        <div class="card-avatar">
+          <div class="hex-inner">DS</div>
+          <div class="card-avatar-ring3"></div>
+        </div>
+      </div>
+      <div class="card-name">Devaditya Samala</div>
+      <div class="card-title-sm">UI/UX · Graphic Designer</div>
+      <div class="card-stat-row">
+        <div class="card-stat">
+          <div class="card-stat-val">10+</div>
+          <div class="card-stat-lbl">Months Exp.</div>
+        </div>
+        <div class="card-stat">
+          <div class="card-stat-val">7</div>
+          <div class="card-stat-lbl">Tools</div>
+        </div>
+        <div class="card-stat">
+          <div class="card-stat-val">3+</div>
+          <div class="card-stat-lbl">Projects</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ MARQUEE ═══════════ -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marquee">
+    <div class="marquee-item"><span>◆</span> Digitrio Info Solutions</div>
+    <div class="marquee-item"><span>◆</span> UltraMind</div>
+    <div class="marquee-item"><span>◆</span> Figma</div>
+    <div class="marquee-item"><span>◆</span> Adobe XD</div>
+    <div class="marquee-item"><span>◆</span> Photoshop</div>
+    <div class="marquee-item"><span>◆</span> Illustrator</div>
+    <div class="marquee-item"><span>◆</span> Framer</div>
+    <div class="marquee-item"><span>◆</span> Canva</div>
+    <div class="marquee-item"><span>◆</span> Pixso</div>
+    <div class="marquee-item"><span>◆</span> Flickkart App</div>
+    <div class="marquee-item"><span>◆</span> Home Services App</div>
+    <div class="marquee-item"><span>◆</span> IT Solutions Website</div>
+    <!-- duplicate for seamless loop -->
+    <div class="marquee-item"><span>◆</span> Digitrio Info Solutions</div>
+    <div class="marquee-item"><span>◆</span> UltraMind</div>
+    <div class="marquee-item"><span>◆</span> Figma</div>
+    <div class="marquee-item"><span>◆</span> Adobe XD</div>
+    <div class="marquee-item"><span>◆</span> Photoshop</div>
+    <div class="marquee-item"><span>◆</span> Illustrator</div>
+    <div class="marquee-item"><span>◆</span> Framer</div>
+    <div class="marquee-item"><span>◆</span> Canva</div>
+    <div class="marquee-item"><span>◆</span> Pixso</div>
+    <div class="marquee-item"><span>◆</span> Flickkart App</div>
+    <div class="marquee-item"><span>◆</span> Home Services App</div>
+    <div class="marquee-item"><span>◆</span> IT Solutions Website</div>
+  </div>
+</div>
+
+<!-- ═══════════ ABOUT ═══════════ -->
+<section id="about" class="section">
+  <div class="section-inner">
+    <div class="section-label reveal from-bottom">Who I Am</div>
+    <h2 class="section-title reveal from-bottom">Designing with <em>purpose</em><br>and precision.</h2>
+    <div class="about-grid">
+      <div class="about-text reveal from-left">
+        <p>I'm <strong>Devaditya Samala</strong>, a passionate UI/UX and Graphic Designer based in Karimnagar, Telangana. I specialise in creating intuitive digital experiences that blend aesthetics with function.</p>
+        <p>With hands-on experience at <strong>Digitrio Info Solutions</strong> and <strong>UltraMind</strong>, I've sharpened my craft across mobile apps, websites, and design systems — always putting the user at the center.</p>
+        <div class="info-table">
+          <div class="info-row"><span class="info-key">DOB</span><span class="info-val">25 August 2004</span></div>
+          <div class="info-row"><span class="info-key">Languages</span><span class="info-val">English, Telugu</span></div>
+          <div class="info-row"><span class="info-key">Location</span><span class="info-val">Karimnagar, Telangana</span></div>
+          <div class="info-row"><span class="info-key">Email</span><span class="info-val">devadityauiuxdesigner@gmail.com</span></div>
+          <div class="info-row"><span class="info-key">Phone</span><span class="info-val">+91 8897886014</span></div>
+        </div>
+      </div>
+      <div class="about-visual reveal from-right">
+        <div class="about-hexagon"><div class="hex-inner">DS</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ SKILLS ═══════════ -->
+<section id="skills" class="section">
+  <div class="section-inner">
+    <div class="section-label reveal from-bottom">Toolbox</div>
+    <h2 class="section-title reveal from-bottom">Technical <em>Skills</em></h2>
+    <div class="skills-grid">
+      <div class="skill-card reveal from-left">
+        <div class="skill-card-title">Design Tools</div>
+        <div class="skill-item">
+          <div class="skill-head"><span>Figma</span><span class="skill-pct">92%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="92"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-head"><span>Adobe XD</span><span class="skill-pct">85%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="85"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-head"><span>Framer</span><span class="skill-pct">78%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="78"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-head"><span>Pixso</span><span class="skill-pct">75%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="75"></div></div>
+        </div>
+      </div>
+      <div class="skill-card reveal from-bottom">
+        <div class="skill-card-title">Adobe Suite</div>
+        <div class="skill-item">
+          <div class="skill-head"><span>Photoshop</span><span class="skill-pct">88%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="88"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-head"><span>Illustrator</span><span class="skill-pct">82%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="82"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-head"><span>Canva</span><span class="skill-pct">95%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="95"></div></div>
+        </div>
+      </div>
+      <div class="skill-card reveal from-right">
+        <div class="skill-card-title">Soft Skills</div>
+        <div class="skill-item">
+          <div class="skill-head"><span>Time Management</span><span class="skill-pct">90%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="90"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-head"><span>Leadership</span><span class="skill-pct">85%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="85"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-head"><span>Interpersonal</span><span class="skill-pct">88%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="88"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-head"><span>Group Dynamics</span><span class="skill-pct">87%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="87"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ EXPERIENCE ═══════════ -->
+<section id="experience" class="section">
+  <div class="section-inner">
+    <div class="section-label reveal from-bottom">Career</div>
+    <h2 class="section-title reveal from-bottom">Work <em>Experience</em></h2>
+    <div class="timeline">
+      <div class="timeline-item reveal from-left">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">Full Time · 4 Months</div>
+        <div class="timeline-role">UI/UX Designer</div>
+        <div class="timeline-company">UltraMind</div>
+        <div class="timeline-desc">Designed end-to-end user experiences for digital products, collaborated with cross-functional teams to deliver polished interfaces, and maintained consistent design systems.</div>
+      </div>
+      <div class="timeline-item reveal from-left">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">Internship · 6 Months</div>
+        <div class="timeline-role">UI/UX & Graphic Designer</div>
+        <div class="timeline-company">Digitrio Info Solutions Pvt. Ltd.</div>
+        <div class="timeline-desc">Developed UI designs for client projects, created marketing materials and graphic assets, and gained hands-on experience in the full design pipeline from wireframe to delivery.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ PROJECTS ═══════════ -->
+<section id="projects" class="section">
+  <div class="section-inner">
+    <div class="section-label reveal from-bottom">Selected Work</div>
+    <h2 class="section-title reveal from-bottom">Featured <em>Projects</em></h2>
+    <div class="projects-grid">
+      <div class="project-card reveal from-bottom">
+        <div class="project-type">Mobile App · UltraMind</div>
+        <div class="project-name">UltraMind</div>
+        <div class="project-desc">Worked on designing user-friendly mobile app screens and experiences for Ultramind, a mental wellness and cognitive enhancement app. Created clean UI designs, user flows, wireframes, and interactive experiences focused on simplicity, usability, and a calming user experience.</div>
+        <div class="project-tags">
+          <span class="tag">UI Design</span>
+          <span class="tag">Wireframes</span>
+          <span class="tag">User Flows</span>
+          <span class="tag">Figma</span>
+        </div>
+      </div>
+      <div class="project-card reveal from-bottom">
+        <div class="project-type">Mobile App · Own Concept</div>
+        <div class="project-name">Flickkart</div>
+        <div class="project-desc">A conceptual e-commerce mobile app reimagining the shopping experience with intuitive navigation, streamlined checkout flows, and a fresh visual identity.</div>
+        <div class="project-tags">
+          <span class="tag">UI Design</span>
+          <span class="tag">Figma</span>
+          <span class="tag">Prototyping</span>
+        </div>
+      </div>
+      <div class="project-card reveal from-bottom">
+        <div class="project-type">Mobile App · Own Concept</div>
+        <div class="project-name">Home Services</div>
+        <div class="project-desc">A service-booking app concept connecting users with local home service professionals. Designed for clarity and trust with a conversational booking flow.</div>
+        <div class="project-tags">
+          <span class="tag">UX Research</span>
+          <span class="tag">Adobe XD</span>
+          <span class="tag">User Flow</span>
+        </div>
+      </div>
+      <div class="project-card reveal from-bottom">
+        <div class="project-type">Website Design</div>
+        <div class="project-name">IT Solutions & Services</div>
+        <div class="project-desc">A professional B2B website for a technology solutions company — clean structure, strong visual hierarchy, and a design system built for credibility and conversion.</div>
+        <div class="project-tags">
+          <span class="tag">Web Design</span>
+          <span class="tag">Figma</span>
+          <span class="tag">Design System</span>
+        </div>
+      </div>
+      <div class="project-card reveal from-bottom">
+        <div class="project-type">Graphic Design</div>
+        <div class="project-name">Design Posters Collection</div>
+        <div class="project-desc">A curated series of graphic design posters showcasing typographic experimentation, brand identity exploration, and visual storytelling across diverse styles.</div>
+        <div class="project-tags">
+          <span class="tag">Illustrator</span>
+          <span class="tag">Photoshop</span>
+          <span class="tag">Canva</span>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center; margin-top:3rem;" class="reveal from-bottom">
+      <a href="https://www.behance.net/devadityauiux" target="_blank" class="btn btn-primary">View All on Behance →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ EDUCATION ═══════════ -->
+<section id="education" class="section">
+  <div class="section-inner">
+    <div class="section-label reveal from-bottom">Learning</div>
+    <h2 class="section-title reveal from-bottom">Educational <em>Background</em></h2>
+    <div class="edu-grid">
+      <div class="edu-card reveal from-left">
+        <div class="edu-degree">Bachelor Degree</div>
+        <div class="edu-school">Vivekananda Degree & PG College</div>
+        <div class="edu-year">Currently Pursuing</div>
+      </div>
+      <div class="edu-card reveal from-bottom">
+        <div class="edu-degree">Intermediate (12th)</div>
+        <div class="edu-school">SR Junior College</div>
+        <div class="edu-year">Pass out 2022</div>
+      </div>
+      <div class="edu-card reveal from-right">
+        <div class="edu-degree">SSC (10th)</div>
+        <div class="edu-school">ZPHS High School, Kothapally</div>
+        <div class="edu-year">Pass out 2020</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ CONTACT ═══════════ -->
+<section id="contact" class="section">
+  <div class="pulse-ring"></div>
+  <div class="pulse-ring"></div>
+  <div class="pulse-ring"></div>
+  <div class="contact-inner">
+    <div class="contact-label reveal from-bottom">Get In Touch</div>
+    <h2 class="contact-title reveal from-bottom">Let's build something <span style="color:var(--accent)">great</span> together.</h2>
+    <p class="contact-sub reveal from-bottom">I'm open to full-time roles, freelance projects, and collaborations. Whether you have a brief or just an idea — let's talk.</p>
+    <div class="contact-links reveal from-bottom">
+      <a href="https://mail.google.com/mail/?view=cm&to=devadityauiuxdesigner@gmail.com&su=Hello%20Devaditya%20-%20Let%27s%20Connect&body=Hi%20Devaditya%2C%0A%0AI%20came%20across%20your%20portfolio%20and%20would%20love%20to%20connect!" target="_blank" class="contact-link">
+        <span class="contact-icon">✉</span> Email Me
+      </a>
+      <a href="tel:+918897886014" class="contact-link">
+        <span class="contact-icon">✆</span> +91 8897886014
+      </a>
+      <a href="https://www.behance.net/devadityauiux" target="_blank" class="contact-link">
+        <span class="contact-icon">◈</span> Behance Portfolio
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span>Devaditya Samala</span> · UI/UX & Graphic Designer · Karimnagar, Telangana · 2024
+</footer>
+
+<!-- ══════════════════════════════════════
+     JAVASCRIPT
+═════════════════════════════════════════ -->
+<script>
+/* ── LOADER ─────────────────────────────────────────────────── */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 2000);
+});
+
+/* ── CURSOR ─────────────────────────────────────────────────── */
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top  = my + 'px';
+});
+
+(function animRing(){
+  rx += (mx - rx) * 0.15;
+  ry += (my - ry) * 0.15;
+  ring.style.left = rx + 'px';
+  ring.style.top  = ry + 'px';
+  requestAnimationFrame(animRing);
+})();
+
+document.querySelectorAll('a, button, .project-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.transform = 'translate(-50%,-50%) scale(2.5)';
+    cursor.style.background = 'var(--accent2)';
+    ring.style.borderColor = 'rgba(250,250,250,0.5)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+    cursor.style.background = 'var(--accent)';
+    ring.style.borderColor = 'rgba(255,81,0,0.6)';
+  });
+});
+
+/* ── PARTICLE NETWORK ───────────────────────────────────────── */
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+const PARTICLE_COUNT = 80;
+const CONNECT_DIST   = 140;
+const particles = [];
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x  = Math.random() * canvas.width;
+    this.y  = Math.random() * canvas.height;
+    this.vx = (Math.random() - 0.5) * 0.5;
+    this.vy = (Math.random() - 0.5) * 0.5;
+    this.r  = Math.random() * 1.5 + 0.5;
+    this.opacity = Math.random() * 0.5 + 0.1;
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    if (this.x < 0 || this.x > canvas.width)  this.vx *= -1;
+    if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,81,0,${this.opacity})`;
+    ctx.fill();
+  }
+}
+
+for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
+
+function drawNetwork() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (let i = 0; i < particles.length; i++) {
+    particles[i].update();
+    particles[i].draw();
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const d  = Math.sqrt(dx*dx + dy*dy);
+      if (d < CONNECT_DIST) {
+        const alpha = (1 - d / CONNECT_DIST) * 0.12;
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(255,81,0,${alpha})`;
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+    }
+  }
+  // Mouse-attracted particles
+  if (mx || my) {
+    particles.forEach(p => {
+      const dx = p.x - mx, dy = p.y - my;
+      const d = Math.sqrt(dx*dx + dy*dy);
+      if (d < 120) {
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(mx, my);
+        ctx.strokeStyle = `rgba(250,250,250,${(1-d/120)*0.1})`;
+        ctx.lineWidth = 0.6;
+        ctx.stroke();
+      }
+    });
+  }
+  requestAnimationFrame(drawNetwork);
+}
+drawNetwork();
+
+/* ── INTERSECTION OBSERVER — SCROLL REVEAL ──────────────────── */
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      // Skill bars
+      const bars = e.target.querySelectorAll ? e.target.querySelectorAll('.skill-bar') : [];
+      bars.forEach(bar => {
+        bar.style.width = bar.dataset.width + '%';
+      });
+    }
+  });
+}, { threshold: 0.15 });
+
+revealEls.forEach(el => observer.observe(el));
+
+// Also observe skill cards for bars that are inside revealed elements
+const skillObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.skill-bar').forEach(bar => {
+        setTimeout(() => { bar.style.width = bar.dataset.width + '%'; }, 200);
+      });
+    }
+  });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('.skill-card').forEach(c => skillObs.observe(c));
+</script>
+</body>
+</html>
